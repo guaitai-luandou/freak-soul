@@ -9,7 +9,7 @@
   html,body{width:100%;height:100%;overflow:hidden;background:#0b0e0c;font-family:"PingFang SC","Microsoft YaHei",serif;color:#e8dcc0;
     touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   body{position:fixed;inset:0}
-  #game canvas{width:100%;height:100%}
+  #game canvas{width:100%!important;height:100%!important}
   #game{position:fixed;inset:0}
   canvas{display:block}
   /* ---------- HUD ---------- */
@@ -5706,7 +5706,7 @@ function finishRun(){
 $('chap').onclick=()=>{$('start').classList.toggle('chapters');$('start').classList.remove('help')};
 $('guide').onclick=()=>{$('start').classList.toggle('help');$('start').classList.remove('chapters')};
 let budget=false;
-$('quality').onclick=()=>{budget=!budget;renderer.setPixelRatio(budget?.83:Math.min(devicePixelRatio,(matchMedia('(pointer:coarse)').matches?1:1.25),Math.sqrt(2350000/(innerWidth*innerHeight))));renderer.shadowMap.enabled=!budget;renderer.setSize(innerWidth,innerHeight,false);$('quality').textContent=budget?'画质 · 流畅':'画质 · 精致'};
+$('quality').onclick=()=>{budget=!budget;renderer.setPixelRatio(budget?.83:Math.min(devicePixelRatio,(matchMedia('(pointer:coarse)').matches?1:1.25),Math.sqrt(2350000/(innerWidth*innerHeight))));renderer.shadowMap.enabled=!budget;renderer.setSize(innerWidth,innerHeight);$('quality').textContent=budget?'画质 · 流畅':'画质 · 精致'};
 setRealm();
 function editionFrame(t,dt,fx){
  paw.rotation.z=.52+.35*Math.sin(4*t);cat.position.y=Math.sin(2.3*t)*.035;
@@ -5792,11 +5792,12 @@ function displayGame(t){
 animate();
 
 function fitScreen(){
-  const w=innerWidth,h=innerHeight;
+  const box=document.getElementById('game').getBoundingClientRect();
+  const w=Math.round(box.width)||innerWidth,h=Math.round(box.height)||innerHeight;
   camera.aspect=w/h;
   baseFov=camera.aspect<1?60:(camera.aspect<1.55?50:46); /* 竖屏/窄屏拉大FOV保视野 */
   camera.updateProjectionMatrix();
-  renderer.setSize(w,h,false);
+  renderer.setSize(w,h); /* 必须更新canvas样式尺寸，否则旋转后卡在旧尺寸（半屏bug） */
   document.body.classList.toggle('portrait',h>w);
   document.body.classList.toggle('landscape',w>=h);
 }
@@ -5805,6 +5806,7 @@ addEventListener('orientationchange',function(){
   fitScreen();setTimeout(fitScreen,80);setTimeout(fitScreen,350);
 });
 if(window.visualViewport)visualViewport.addEventListener('resize',fitScreen);
+addEventListener('fullscreenchange',function(){fitScreen();setTimeout(fitScreen,120);});
 fitScreen();
 
 function applySave(sv){
